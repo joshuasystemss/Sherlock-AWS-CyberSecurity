@@ -1,0 +1,22 @@
+"""
+Versao corrigida do login: consulta parametrizada.
+Mitiga o SQL Injection. Ainda ha melhorias possiveis (veja a skill
+vulnerability-analysis): hash de senha adequado com salt, limite de
+tentativas, logs e tratamento de erros.
+"""
+import sqlite3
+import hashlib
+
+
+def fazer_login(usuario, senha):
+    conexao = sqlite3.connect("banco_de_dados.db")
+    cursor = conexao.cursor()
+
+    senha_hash = hashlib.sha256(senha.encode()).hexdigest()
+
+    query = "SELECT * FROM usuarios WHERE username = ? AND password_hash = ?"
+    cursor.execute(query, (usuario, senha_hash))
+    resultado = cursor.fetchone()
+    conexao.close()
+
+    return "Acesso Permitido" if resultado else "Acesso Negado."
